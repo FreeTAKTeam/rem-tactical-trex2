@@ -9,8 +9,8 @@ export const toNativePanel = (value) => value + 1;
 
 /** Lazy radar slots survive document visits; only one document pool is kept. */
 export function createWidgetRenderer(ui, px, onTap, { resetOffset = () => {} } = {}) {
-  const scale = px(1);
-  const number = (n) => Math.round(n) * scale;
+  const scale = px(454) / 454;
+  const number = (n) => Math.round(n * scale);
   const pools = new Map();
   let current = null;
   let documentKey = null;

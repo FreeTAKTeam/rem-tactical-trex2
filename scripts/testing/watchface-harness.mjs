@@ -38,6 +38,7 @@ export function watchfaceHarness(options = {}) {
   };
   const enumOf = (names) => Object.fromEntries(names.split(" ").map((name) => [name, name]));
   const context = {
+    px: options.px,
     getGlobal: () => globalTimers,
     REM_MESSAGE_TYPES: { error: "REM_STATUS_ERROR" }, REM_REQUEST_METHOD: "GET_REM_STATUS", remConfig,
     readRemStatusCache() { stats.reads++; return { status: options.cachedStatus || null }; },

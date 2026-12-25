@@ -53,6 +53,37 @@
         }
       ],
       "designWidth": 454
+    },
+    "trex3pro48": {
+      "module": {
+        "page": {
+          "pages": [
+            "page/radar/index",
+            "page/status/index"
+          ]
+        },
+        "app-side": {
+          "path": "app-side/index"
+        },
+        "setting": {
+          "path": "setting/index"
+        }
+      },
+      "platforms": [
+        {
+          "name": "trex3pro48-10551552",
+          "deviceSource": 10551552
+        },
+        {
+          "name": "trex3pro48-10551553",
+          "deviceSource": 10551553
+        },
+        {
+          "name": "trex3pro48-10551555",
+          "deviceSource": 10551555
+        }
+      ],
+      "designWidth": 454
     }
   },
   "i18n": {

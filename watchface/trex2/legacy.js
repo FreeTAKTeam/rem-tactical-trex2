@@ -65,7 +65,7 @@ let tacticalWidgets = [];
 let tacticalVisible = null;
 
 function textWidget(x, y, w, h, text, color, size, align) {
-  return hmUI.createWidget(hmUI.widget.TEXT, {
+  return createFaceWidget(hmUI.widget.TEXT, {
     x,
     y,
     w,
@@ -234,7 +234,7 @@ function eventAlertColor(alertLevel, event) {
 
 function createEventSeverityRail(color) {
   eventSeverityRailColor = color;
-  eventSeverityRail = hmUI.createWidget(hmUI.widget.FILL_RECT, {
+  eventSeverityRail = createFaceWidget(hmUI.widget.FILL_RECT, {
     x: EVENT_RAIL.x,
     y: EVENT_RAIL.y,
     w: EVENT_RAIL.w,
@@ -618,7 +618,7 @@ function launchRadarApp() {
 function buildClock(level) {
   const aod = level === hmUI.show_level.ONLY_AOD;
   const digits = aod ? Array.from({ length: 10 }, (_, digit) => `images/tactical/aod-${digit}.png`) : TIME_DIGITS;
-  hmUI.createWidget(hmUI.widget.IMG_TIME, {
+  createFaceWidget(hmUI.widget.IMG_TIME, {
     hour_startX: aod ? 144 : 79,
     hour_startY: aod ? 195 : 153,
     hour_array: digits,
@@ -637,7 +637,7 @@ function buildClock(level) {
     show_level: level,
   });
 
-  hmUI.createWidget(hmUI.widget.IMG, {
+  createFaceWidget(hmUI.widget.IMG, {
     x: aod ? 220 : 215,
     y: aod ? 195 : 153,
     w: aod ? 14 : 24,
@@ -666,7 +666,7 @@ function tacticalValue(x, y, w, typeName) {
   if (type === undefined) return tacticalText(x, y, w, "--");
   const base = ASSET.metricGlyphs;
   try {
-    const widget = hmUI.createWidget(hmUI.widget.TEXT_IMG, {
+    const widget = createFaceWidget(hmUI.widget.TEXT_IMG, {
       x, y, w, h: 34,
       type,
       font_array: METRIC_DIGITS,
@@ -699,7 +699,7 @@ function buildTacticalBlocks() {
 }
 
 function buildNormal() {
-  hmUI.createWidget(hmUI.widget.IMG, {
+  createFaceWidget(hmUI.widget.IMG, {
     x: 0,
     y: 0,
     w: 454,
@@ -710,7 +710,7 @@ function buildNormal() {
 
   textWidget(147, 10, 160, 38, "REM", COLOR.green, 31);
   connectionText = textWidget(126, 43, 202, 23, "OFF \u00b7 TAP REM", COLOR.textDim, 15);
-  hmUI.createWidget(hmUI.widget.BUTTON, {
+  createFaceWidget(hmUI.widget.BUTTON, {
     x: 142, y: 7, w: 170, h: 59,
     normal_src: "images/touch-target.png", press_src: "images/touch-target.png", text: "",
     click_func: toggleRemConnection,
@@ -718,7 +718,7 @@ function buildNormal() {
   });
 
   textWidget(52, 75, 145, 22, "HEART RATE", COLOR.green, 15);
-  hmUI.createWidget(hmUI.widget.TEXT_IMG, {
+  createFaceWidget(hmUI.widget.TEXT_IMG, {
     x: 94,
     y: 103,
     font_array: METRIC_DIGITS,
@@ -730,7 +730,7 @@ function buildNormal() {
   });
 
   textWidget(268, 75, 130, 22, "BATTERY", COLOR.green, 15);
-  hmUI.createWidget(hmUI.widget.TEXT_IMG, {
+  createFaceWidget(hmUI.widget.TEXT_IMG, {
     x: 300,
     y: 103,
     font_array: METRIC_DIGITS,
@@ -755,7 +755,7 @@ function buildNormal() {
   eventMetaText = textWidget(55, 366, 94, 16, "1 MIN AGO", COLOR.textDim, 10);
 
   textWidget(167, 286, 120, 20, "HEADING", COLOR.green, 16);
-  hmUI.createWidget(hmUI.widget.IMG, {
+  createFaceWidget(hmUI.widget.IMG, {
     x: 187,
     y: 330,
     w: 80,
@@ -763,7 +763,7 @@ function buildNormal() {
     src: ASSET.compassDial,
     show_level: hmUI.show_level.ONLY_NORMAL,
   });
-  compassArrow = hmUI.createWidget(hmUI.widget.IMG, {
+  compassArrow = createFaceWidget(hmUI.widget.IMG, {
     x: 0,
     y: 0,
     w: 454,
@@ -781,7 +781,7 @@ function buildNormal() {
   operatorNameText = textWidget(302, 291, 112, 20, "--", COLOR.green, 14);
   operatorStatusText = textWidget(298, 314, 122, 29, "ACTIVE", COLOR.white, 23);
   if (WATCH_THEME.teamRuleColor !== null) {
-    connectedWidgets.push(hmUI.createWidget(hmUI.widget.FILL_RECT, {
+    connectedWidgets.push(createFaceWidget(hmUI.widget.FILL_RECT, {
       x: 318, y: 347, w: 82, h: 2, color: WATCH_THEME.teamRuleColor,
       show_level: hmUI.show_level.ONLY_NORMAL,
     }));
@@ -791,7 +791,7 @@ function buildNormal() {
 
   lastSyncText = textWidget(129, 410, 210, 20, "", COLOR.textDim, 12);
 
-  hmUI.createWidget(hmUI.widget.BUTTON, {
+  createFaceWidget(hmUI.widget.BUTTON, {
     x: 150,
     y: 276,
     w: 154,
@@ -809,7 +809,7 @@ function buildNormal() {
 }
 
 function buildAod() {
-  hmUI.createWidget(hmUI.widget.FILL_RECT, {
+  createFaceWidget(hmUI.widget.FILL_RECT, {
     x: 0,
     y: 0,
     w: 454,
@@ -832,7 +832,7 @@ WatchFace({
     buildAod();
     resumeFace();
 
-    hmUI.createWidget(hmUI.widget.WIDGET_DELEGATE, {
+    createFaceWidget(hmUI.widget.WIDGET_DELEGATE, {
       resume_call: function () {
         resumeFace();
       },
@@ -880,4 +880,16 @@ function pauseFace() {
   faceActive = false;
   stopCompass();
   stopRemUpdates();
+}
+
+// The target design width is 454. Convert positions and dimensions only.
+function createFaceWidget(type, options) {
+  if (typeof px === "function" && px(454) !== 454) {
+    const fields = ["x", "y", "w", "h", "text_size", "radius", "pos_x", "pos_y",
+      "center_x", "center_y", "hour_startX", "hour_startY", "minute_startX", "minute_startY"];
+    fields.forEach((key) => {
+      if (typeof options[key] === "number") options[key] = Math.round(px(options[key]));
+    });
+  }
+  return hmUI.createWidget(type, options);
 }
