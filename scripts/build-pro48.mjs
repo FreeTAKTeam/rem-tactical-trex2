@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import sharp from "sharp";
+import { generateProAssets } from "./pro48-assets.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const command = process.argv[2] || "build";
@@ -15,7 +15,6 @@ for (const sync of [false, true]) {
   const source = sync ? path.join(root, "rem-zepp-sync-trex2") : root;
   const manifest = JSON.parse(fs.readFileSync(path.join(source, "app.json")));
   const name = sync ? "REM-Sync" : "REM-Tactical";
-  manifest.app.version = sync ? { code: 35, name: "0.2.0" } : { code: 49, name: "1.4.0" };
   manifest.debug = true;
   const stage = fs.mkdtempSync(path.join(root, ".tools", "pro48-"));
   fs.writeFileSync(path.join(stage, "app.json"), JSON.stringify(manifest, null, 2));
@@ -24,16 +23,7 @@ for (const sync of [false, true]) {
   }
   const assets = path.join(source, "assets", "trex2");
   fs.cpSync(assets, path.join(stage, "assets", "trex2"), { recursive: true });
-  for (const file of fs.readdirSync(assets, { recursive: true })) {
-    if (!file.endsWith(".png") || file.split(path.sep).includes("light")) continue;
-    const output = path.join(stage, "assets", "trex3pro48", file);
-    fs.mkdirSync(path.dirname(output), { recursive: true });
-    const image = sharp(path.join(assets, file));
-    const { width, height } = await image.metadata();
-    const size = file === "preview.png" ? 324 : file === "icon.png" ? 124 : 0;
-    const scale = n => size || Math.max(1, Math.round(n * 480 / 454));
-    await image.resize(scale(width), scale(height), { fit: "fill" }).png().toFile(output);
-  }
+  await generateProAssets(assets, stage);
   console.log(name, stage);
   // Zeus runs in a separate Node process and does not inherit parent CLI flags.
   const result = spawnSync(process.execPath, [

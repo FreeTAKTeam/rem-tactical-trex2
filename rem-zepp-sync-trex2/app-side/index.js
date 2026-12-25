@@ -13,7 +13,7 @@ import { createRadarPhoneClient, RADAR_CONFIG_KEY, RADAR_METHOD, RADAR_ERROR } f
 
 import { PAIR_METHOD, createPairing } from "../common/radar/pairing.js";
 
-const APP_VERSION = "0.1.33";
+const APP_VERSION = "0.2.0";
 let pairing;
 const messageBuilder = new MessageBuilder();
 const sideStartedAt = Date.now();

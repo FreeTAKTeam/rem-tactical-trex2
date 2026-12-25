@@ -5,15 +5,15 @@
     "appName": "REM Sync",
     "appType": "app",
     "version": {
-      "code": 34,
-      "name": "0.1.33"
+      "code": 35,
+      "name": "0.2.0"
     },
     "icon": "icon.png",
     "cover": [
       "preview.png"
     ],
     "vender": "Corvo",
-    "description": "Read-only REM radar and status companion for Amazfit T-Rex 2"
+    "description": "Read-only REM radar and status companion for Amazfit T-Rex 2 and T-Rex 3 Pro (48mm)"
   },
   "permissions": [
     "device:os.ble",

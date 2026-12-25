@@ -5,15 +5,15 @@
     "appName": "REM Tactical",
     "appType": "watchface",
     "version": {
-      "code": 48,
-      "name": "1.3.30"
+      "code": 49,
+      "name": "1.4.0"
     },
     "icon": "icon.png",
     "cover": [
       "preview.png"
     ],
     "vender": "Corvo",
-    "description": "Tactical digital watch face for Amazfit T-Rex 2"
+    "description": "Tactical digital watch face for Amazfit T-Rex 2 and T-Rex 3 Pro (48mm)"
   },
   "permissions": [
     "gps",

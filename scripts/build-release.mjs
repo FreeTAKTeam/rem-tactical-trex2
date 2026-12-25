@@ -1,3 +1,4 @@
+import { generateProAssets } from "./pro48-assets.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,7 +37,8 @@ for (const project of watchfaceOnly ? projects.slice(0, 1) : projects) {
       // The standard REM Tactical listing uses the dark palette and assets.
       fs.rmSync(path.join(stage, "assets", "trex2", "images", "light"), { recursive: true, force: true });
     }
-    const result = spawnSync(process.execPath, [path.join(root, "scripts", "run-zeus.cjs"), "build", "-t", "Amazfit T-Rex 2"], {
+    await generateProAssets(path.join(project.source, "assets", "trex2"), stage);
+    const result = spawnSync(process.execPath, [path.join(root, "scripts", "run-zeus.cjs"), "build", "-s", "-t", "Amazfit T-Rex 2,Amazfit T-Rex 3 Pro (48mm)"], {
       cwd: stage, stdio: "inherit",
     });
     if (result.error) throw result.error;
