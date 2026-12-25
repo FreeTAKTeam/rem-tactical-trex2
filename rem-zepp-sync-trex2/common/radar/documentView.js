@@ -35,7 +35,19 @@ export function documentScene(state, now) {
     text("pose-flat", "Hold wrist flat", panel, 290, 24, C.muted);
     text("pose-forward", "Point watch forward", panel, 322, 24, C.muted);
   };
-  if (state.view === "details" && marker) {
+  if (state.view === "pair") {
+    const waiting = state.pairing === "Pending";
+    const message = {
+      Ready: "Connect to REM", Starting: "Contacting REM", Pending: "Match in REM",
+      Denied: "Access denied", Offline: "Phone offline", Manual: "Update plugin",
+      Expired: "Pairing expired", Unavailable: "Check REM service",
+    }[state.pairing] || "Try again";
+    nodes.push({ id: "background-0", type: "rect", x: 0, y: 0, w: 454, h: 454, color: C.background });
+    text("pair-title", message, 0, 94, 30, C.teal);
+    text("pair-code", waiting ? state.number : "Watch Status", 0, 161, waiting ? 56 : 32, C.white, 55, 344, 76);
+    text("pair-help", waiting ? "Approve if identical" : state.pairing === "Manual" ? "Or use Zepp settings" : "Open pairing in REM", 0, 253, 25);
+    text("pair-key", waiting || state.pairing === "Starting" ? "BACK to cancel" : state.pairing === "Ready" ? "SELECT to pair" : "SELECT to retry", 0, 319, 24, C.teal);
+  } else if (state.view === "details" && marker) {
     header(0, "MARKER");
     nodes.push({ id: "detail-color", type: "circle", x: 227, y: 104, r: 11, color: marker.color });
     labelLines(shortText(marker.label, 32), 18).forEach((line, index) => text(`detail-name-${index}`, line, 0, 122 + index * 38, 32, C.white, 65, 324, 38));

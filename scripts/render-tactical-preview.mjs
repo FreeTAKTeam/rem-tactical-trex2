@@ -10,6 +10,8 @@ const assetRoot = path.join(root, "assets/trex2");
 const out = path.join(root, "dist");
 await fs.mkdir(out, { recursive: true });
 const extremes = process.argv.includes("--extremes");
+const theme = process.argv.includes("--theme") ? process.argv[process.argv.indexOf("--theme") + 1] : "dark";
+const prefix = theme === "dark" ? "REM-Tactical-1.3.28" : `REM-Tactical-${theme}`;
 const values = extremes
   ? { HEART: "172", BATTERY: "100", ALTITUDE: "-12345", ALTIMETER: "1200" }
   : { HEART: "72", BATTERY: "78", ALTITUDE: "124", ALTIMETER: "1007" };
@@ -61,12 +63,18 @@ async function render(widgets, name, level = 1) {
   const output = path.join(out, `${name}${extremes ? "-extremes" : ""}.png`);
   await sharp(Buffer.from(svg)).png().toFile(output);
   console.log(output);
+  return output;
 }
 
-const h = watchfaceHarness(); h.build();
-await render(h.widgets, "REM-Tactical-1.3.28-offline-layout");
-await render(h.widgets, "REM-Tactical-1.3.28-aod-layout", 2);
+const h = watchfaceHarness({ theme }); h.build();
+await render(h.widgets, `${prefix}-offline-layout`);
+await render(h.widgets, `${prefix}-aod-layout`, 2);
 h.tap();
 h.requests[0].resolve({ data: { connection: "CONNECTED", updatedAt: h.now(), operator: "CORVO", operatorStatus: "ACTIVE", teamStatus: "GREEN", lastSyncAge: "NOW", lastEvent: { title: "MECP/0/P01", source: "POCO", time: new Date(h.now()).toISOString() } } });
 await h.flush();
-await render(h.widgets, "REM-Tactical-1.3.28-connected-layout");
+const connectedLayout = await render(h.widgets, `${prefix}-connected-layout`);
+if (theme !== "dark" && !extremes) {
+  // Store cover and icon for the themed package (the dark ones come from generate-assets.mjs).
+  await fs.copyFile(connectedLayout, path.join(assetRoot, `preview-${theme}.png`));
+  await sharp(connectedLayout).resize(86, 86).png().toFile(path.join(assetRoot, `icon-${theme}.png`));
+}

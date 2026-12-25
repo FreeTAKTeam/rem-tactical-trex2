@@ -11,7 +11,10 @@ import { buildRemStatusUrl, fetchRemWatchStatus } from "../common/remClient";
 import { makeErrorStatus } from "../common/remModel";
 import { createRadarPhoneClient, RADAR_CONFIG_KEY, RADAR_METHOD, RADAR_ERROR } from "../common/radar/phoneClient.js";
 
-const APP_VERSION = "0.1.32";
+import { PAIR_METHOD, createPairing } from "../common/radar/pairing.js";
+
+const APP_VERSION = "0.1.33";
+let pairing;
 const messageBuilder = new MessageBuilder();
 const sideStartedAt = Date.now();
 
@@ -130,6 +133,13 @@ function handleRequest(ctx) {
     return;
   }
 
+  if (payload.method === PAIR_METHOD && pairing) {
+    pairing.handle(payload).then(result => ctx.response({ data: {
+      type: PAIR_METHOD, requestId: payload.requestId, ...result,
+    } }));
+    return;
+  }
+
   if (payload.method === RADAR_METHOD) {
     const requestId = payload.requestId;
     if (!radarClient) {
@@ -171,6 +181,10 @@ function handleRequest(ctx) {
 
 AppSideService({
   onInit() {
+    pairing = createPairing({
+      storage: typeof settings !== "undefined" ? settings.settingsStorage : null,
+      fetchImpl: typeof fetch === "function" ? fetch : null,
+    });
     radarClient = createRadarPhoneClient({
       readConfig: () => typeof settings !== "undefined" && settings.settingsStorage
         ? settings.settingsStorage.getItem(RADAR_CONFIG_KEY) : null,
@@ -183,6 +197,8 @@ AppSideService({
   onRun() {},
 
   onDestroy() {
+    if (pairing) pairing.stop();
+    pairing = null;
     if (radarClient) radarClient.stop();
     radarClient = null;
     messageBuilder.disConnect();

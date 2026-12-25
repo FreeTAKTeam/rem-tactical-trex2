@@ -1,3 +1,4 @@
+import { PAIR_METHOD } from "./pairing.js";
 import { validateSnapshot } from "./state.js";
 import { RADAR_METHOD, RADAR_RESPONSE, RADAR_ERROR } from "./phoneClient.js";
 
@@ -6,6 +7,7 @@ export function createRadarController({ bridge, emit, clock, wallNow = Date.now,
   setTimer = setTimeout, clearTimer = clearTimeout,
   makeId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}` }) {
   let active = false;
+  let attempt = null;
   let generation = 0;
   let timer = null;
   let pending = null;
@@ -56,7 +58,7 @@ export function createRadarController({ bridge, emit, clock, wallNow = Date.now,
     }, () => {
       if (!active || generation !== current || pending !== request) return;
       pending = null;
-      failed("TransportUnavailable", current);
+      failed("PhoneOffline", current);
     });
   }
   function rejected(current) {
@@ -68,14 +70,55 @@ export function createRadarController({ bridge, emit, clock, wallNow = Date.now,
     if (["PermissionDenied", "NotConfigured", "ConfigurationChanged"].includes(code)) {
       emit({ type: "DENIED" });
       active = false;
+      if (code !== "ConfigurationChanged") emit({ type: "PAIR", status: code === "NotConfigured" ? "Ready" : "Denied" });
       return;
     }
     if (["InvalidRequest", "InvalidSnapshot", "ResponseTooLarge"].includes(code)) { rejected(current); return; }
-    emit({ type: "DISCONNECT" });
+    emit({ type: "DISCONNECT", reason: code === "PhoneOffline" ? "PHONE OFFLINE" : "CHECK REM SERVICE" });
     schedule(backoff, current);
     backoff = Math.min(60000, backoff * 2);
   }
+  function pair() {
+    stop();
+    const current = generation;
+    attempt = makeId();
+    emit({ type: "PAIR", status: "Starting" });
+    function send(operation) {
+      const requestId = makeId();
+      function fail() {
+        if (generation !== current) return;
+        stop();
+        emit({ type: "PAIR", status: "Offline" });
+      }
+      try {
+        pending = bridge.request({ method: PAIR_METHOD, operation, attempt, requestId }, { timeout: 8000 });
+        pending.then(reply => {
+          if (generation !== current) return;
+          pending = null;
+          if (!reply || reply.requestId !== requestId || reply.type !== PAIR_METHOD) return fail();
+          if (reply.status === "Pending" && typeof reply.number === "string" && /^\d{6}$/.test(reply.number)) {
+            emit({ type: "PAIR", status: "Pending", number: reply.number });
+            timer = setTimer(() => send("poll"), 2000);
+            return;
+          }
+          attempt = null;
+          if (reply.status === "Saved") {
+            emit({ type: "BACK" });
+            start();
+          } else emit({ type: "PAIR", status: reply.status });
+        }, fail);
+      } catch { fail(); }
+    }
+    send("begin");
+  }
   function stop() {
+    if (attempt) {
+      try {
+        bridge.request({ method: PAIR_METHOD, operation: "cancel", attempt, requestId: makeId() },
+          { timeout: 3000 }).then(() => {}, () => {});
+      } catch { /* The phone independently expires abandoned attempts. */ }
+      attempt = null;
+    }
     active = false;
     generation++;
     if (timer !== null) clearTimer(timer);
@@ -93,5 +136,5 @@ export function createRadarController({ bridge, emit, clock, wallNow = Date.now,
     emit({ type: "RECONNECT" });
     poll();
   }
-  return { start, stop };
+  return { start, stop, pair };
 }

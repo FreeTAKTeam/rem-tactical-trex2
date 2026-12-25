@@ -272,3 +272,21 @@ test("stale REM responses use the disconnected panels and enter backoff", async 
   h.advance(60000);
   assert.equal(h.requests.length, 2);
 });
+
+test("light theme reuses the face with its own assets and a connected-only team rule", async () => {
+  const h = watchfaceHarness({ theme: "light" }); h.build();
+  const sources = h.widgets.map((w) => w.props.src).filter(Boolean);
+  for (const src of ["images/light/tactical-bg.png", "images/light/compass-dial.png", "images/light/compass-arrow.png"]) {
+    assert.ok(sources.includes(src), src);
+  }
+  assert.ok(!sources.includes("images/tactical-bg-v3.png"));
+  assert.ok(sources.includes("images/tactical/aod-colon.png"), "AOD stays on the shared black-screen glyphs");
+  const rule = h.widgets.find((w) => w.type === "FILL_RECT" && w.props.x === 318);
+  assert.equal(rule.props.visible, false);
+  h.tap();
+  h.requests[0].resolve({ data: connected(h) });
+  await h.flush();
+  assert.equal(rule.props.visible, true);
+  const dark = watchfaceHarness(); dark.build();
+  assert.ok(!dark.widgets.some((w) => w.type === "FILL_RECT" && w.props.x === 318));
+});

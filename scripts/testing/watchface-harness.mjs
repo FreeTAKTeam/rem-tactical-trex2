@@ -4,6 +4,7 @@ import { remConfig } from "../../common/remConfig.js";
 import { isRemStatusStale, makeErrorStatus } from "../../common/remModel.js";
 import { parseMecpEventTitle } from "../../common/remEventDisplay.js";
 import { normalizeHeading } from "../../common/tacticalDisplay.js";
+import { WATCH_THEMES } from "../../common/watchTheme.js";
 
 export function watchfaceHarness(options = {}) {
   const widgets = [];
@@ -42,7 +43,7 @@ export function watchfaceHarness(options = {}) {
     readRemStatusCache() { stats.reads++; return { status: options.cachedStatus || null }; },
     writeRemStatusCache(status) { writes.push(status); },
     isRemStatusStale: (status, seconds) => isRemStatusStale(status, seconds, now), makeErrorStatus,
-    parseMecpEventTitle, normalizeHeading,
+    parseMecpEventTitle, normalizeHeading, WATCH_THEME: WATCH_THEMES[options.theme || "dark"],
     Date: class extends Date { static now() { return now; } },
     getApp: () => ({ _options: { globalData: { messageBuilder: builder } } }),
     hmApp: options.noStartApp ? {} : { startApp(route) {

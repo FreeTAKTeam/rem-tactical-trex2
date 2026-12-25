@@ -1,6 +1,6 @@
 # REM Sync mini app for Amazfit T-Rex 2
 
-REM Sync 0.1.32 opens a native read-only radar app on the T-Rex 2. The radar fills the 454 x 454 round display. It retains the Zepp Side Service and operational-status page. The app is separate from the REM Tactical watch face. REM Tactical 1.3.29 launches this app when its central compass is tapped.
+REM Sync 0.1.33 opens a native read-only radar app on the T-Rex 2. The radar fills the 454 x 454 round display. It retains the Zepp Side Service and operational-status page. The app is separate from the REM Tactical watch face. REM Tactical 1.3.29 launches this app when its central compass is tapped.
 
 The radar implements the source-to-watch software path for [issue #2](https://github.com/FreeTAKTeam/rem-tactical-trex2/issues/2); firmware acceptance remains open. It starts without cached contacts and requests the paired phone source. The radar uses color and symbols: a grey center arrow/cone means disconnected; amber means stale source or unverified heading/clock. Contact fills retain REM colors. Cardinal letters and range scales are the only radar text.
 
@@ -31,7 +31,22 @@ The status path does not depend on the old failed mini-program-storage-to-watch-
 
 Configure `common/remConfig.js` before testing the existing status path. The default endpoint is `http://localhost:29863/northbound/watch/status`. If the plugin's port changes, update `baseUrl`. A configured `apiToken` is sent as a bearer token and is not logged. `mockMode: true` enables existing operational-status fixtures on the Side Service; it does not connect the radar to REM. Radar demo mode is separate and explicitly labelled in the UI.
 
-## Radar pairing and data path
+## Connect from the watch (0.1.33, requires REM #414 pairing support)
+
+Install REM Sync through Zepp. REM Tactical is optional. Activate Watch Status in REM and open its pairing window. Launch REM Sync on the watch and press SELECT at **Connect to REM**. Compare all six digits, including leading zeros. Approve in REM only when both numbers match. BACK abandons the attempt. SELECT retries after a failure. Check Connection for source status and the age of the last received snapshot. A saved credential alone does not establish live data.
+
+If the watch says **Update plugin**, use the manual procedure below. Existing configurations remain usable. To revoke, use **Forget pairing** in REM. **Forget on this phone** in Zepp only clears the local copy. Reopen the watch app after changing settings.
+
+### Proposed phone contract for FreeTAKTeam/reticulum_mobile_emergency_management#414
+
+The Android endpoint is pending. Validate Zepp POST, response status, Side Service storage writes and physical confirmation before release. The simulated service tests do not prove hardware support.
+
+- POST JSON to `http://127.0.0.1:29863/northbound/watch/pair/v1/begin` with `{attempt}`. The public attempt ID is for correlation only. REM must require an operator-opened window and generate a fresh random private ticket and independent six-digit comparison string.
+- HTTP 200 returns `{version:1,attempt,status:"pending",number,ticket}`. The ticket is 64 lowercase hexadecimal characters. Bind the displayed number and explicit phone approval to this attempt and ticket. Never trust a localhost request alone.
+- POST `{attempt,ticket}` to the sibling `poll` route every two seconds. Return the same pending envelope without ticket or, once approved, the matching envelope with status `approved` and a 64-character lowercase hex `token`. Only the phone stores it. Consume approvals once, reject replay, limit attempts and expire abandoned requests within 60 seconds. Do not log bodies. Return 403 for denial, 410 for expiry, 404 for unsupported routes. BACK discards the local ticket. Server expiry is mandatory even on disconnect.
+- Verify cancellation during approval, mismatched digits, denial, manual fallback, re-pair, Bluetooth interruption, phone and REM restarts and revocation on a second T-Rex 2 with and without REM Tactical.
+
+## Manual radar pairing and data path
 
 1. Build/install REM's Watch Status plugin 1.1.4 or later with the actual REM host signer configured. In REM, trust the plugin and explicitly grant `operationalRead`, `mapObserverRead`, and `mapNearbyRead` (plugin API 1.3).
 2. In its configuration, enable the server and **Allow radar access on this phone**, then save. Copy the scoped radar pairing code.

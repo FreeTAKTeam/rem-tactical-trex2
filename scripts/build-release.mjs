@@ -9,14 +9,17 @@ import { createHash } from "node:crypto";
 // argument selects another output directory, e.g. to rebuild without replacing
 // the packages already submitted from dist/amazfit-release.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const destination = path.resolve(process.argv[2] || path.join(root, "dist", "amazfit-release"));
+const args = process.argv.slice(2);
+const watchfaceOnly = args.includes("--watchface-only");
+const destination = path.resolve(args.find((arg) => arg !== "--watchface-only") || path.join(root, "dist", "amazfit-release"));
 fs.mkdirSync(destination, { recursive: true });
 fs.mkdirSync(path.join(root, ".tools"), { recursive: true });
 const releases = [];
-for (const project of [
+const projects = [
   { source: root, name: "REM-Tactical", directories: ["common", "shared", "watchface", "assets"] },
   { source: path.join(root, "rem-zepp-sync-trex2"), name: "REM-Sync", directories: ["common", "shared", "page", "app-side", "setting", "assets"] },
-]) {
+];
+for (const project of watchfaceOnly ? projects.slice(0, 1) : projects) {
   const manifest = JSON.parse(fs.readFileSync(path.join(project.source, "app.json"), "utf8"));
   manifest.debug = false;
   const stage = fs.mkdtempSync(path.join(root, ".tools", "release-build-"));
@@ -28,6 +31,10 @@ for (const project of [
     for (const directory of project.directories) {
       const source = path.join(project.source, directory);
       if (fs.existsSync(source)) fs.cpSync(source, path.join(stage, directory), { recursive: true });
+    }
+    if (manifest.app.appType === "watchface") {
+      // The standard REM Tactical listing uses the dark palette and assets.
+      fs.rmSync(path.join(stage, "assets", "trex2", "images", "light"), { recursive: true, force: true });
     }
     const result = spawnSync(process.execPath, [path.join(root, "scripts", "run-zeus.cjs"), "build", "-t", "Amazfit T-Rex 2"], {
       cwd: stage, stdio: "inherit",

@@ -86,8 +86,9 @@ export function receiveSnapshot(state, raw, monotonicMs, wallMs) {
 export function reduce(state, action) {
   switch (action.type) {
     case "SNAPSHOT": return receiveSnapshot({ ...state, clockReliable: action.clockReliable !== false }, action.snapshot, action.now, action.wall);
+    case "PAIR": return { ...state, view: "pair", panel: 0, pairing: action.status, number: action.number };
     case "ERROR": return { ...state, error: action.error };
-    case "DISCONNECT": return { ...state, transport: "disconnected" };
+    case "DISCONNECT": return { ...state, transport: "disconnected", reason: action.reason };
     case "RECONNECT": return { ...state, transport: "connecting", acceptSession: true };
     case "DENIED": return { ...createState(), error: "PERMISSION_DENIED",
       // REM revocation clears contacts, not this watch's independent compass.
@@ -120,7 +121,7 @@ export function reduce(state, action) {
     case "NAVIGATE": return navigate(state, action.direction);
     case "PANEL": return { ...state, panel: Math.max(0, Math.min(panelCount(state) - 1, action.panel)), focus: 0 };
     case "FOCUS_CLEAR": return { ...state, selectedId: null };
-    case "BACK": return { ...state, view: state.view === "info" ? state.infoReturn : "radar", panel: 0, focus: 0 };
+    case "BACK": return { ...state, pairing: null, number: null, view: state.view === "info" ? state.infoReturn : "radar", panel: 0, focus: 0 };
     case "RESET": return createState();
     default: return state;
   }
@@ -145,6 +146,7 @@ export function ageText(ms) {
 
 export function sourceStatus(state, now) {
   if (state.error === "PERMISSION_DENIED") return "ACCESS DENIED";
+  if (state.transport === "disconnected" && state.reason) return state.reason;
   if (!state.snapshot) return state.transport === "connecting" ? "WAITING FOR REM" : "REM NOT CONNECTED";
   if (state.transport !== "connected") return "REM DISCONNECTED";
   if (state.error) return "SNAPSHOT REJECTED";

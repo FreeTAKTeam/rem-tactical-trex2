@@ -74,6 +74,10 @@ Page({
     if (!this.active || event !== KEY_EVENT_CLICK) return false;
     if (key === KEY_BACK) return this.back();
     if (key !== KEY_UP && key !== KEY_DOWN && key !== KEY_SELECT) return false;
+    if (this.state.view === "pair") {
+      if (key === KEY_SELECT && !["Starting", "Pending"].includes(this.state.pairing)) this.controller.pair();
+      return true;
+    }
     this.syncPanel();
     this.dispatch(key === KEY_SELECT ? activate(this.state) : { type: "NAVIGATE", direction: key === KEY_UP ? -1 : 1 });
     return true;
@@ -156,6 +160,7 @@ Page({
 
   back() {
     if (!this.active) return false;
+    if (this.state.view === "pair") this.controller.stop();
     if (this.state.view !== "radar") this.dispatch({ type: "BACK" });
     else if (this.state.selectedId) this.dispatch({ type: "FOCUS_CLEAR" });
     else if (this.state.demo) this.dispatch({ type: "RESET" });

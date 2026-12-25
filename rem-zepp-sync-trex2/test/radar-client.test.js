@@ -1,3 +1,4 @@
+import { createPairing, PAIR_METHOD } from "../common/radar/pairing.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
@@ -93,7 +94,7 @@ test("Side Service radar handler ignores a watch-supplied destination and token"
     listen() {} on(event, callback) { if (event === "request") handler = callback; }
     buf2Json(value) { return value; } disConnect() {}
   }
-  vm.runInNewContext(source, { MessageBuilder: Builder, createRadarPhoneClient, RADAR_METHOD, RADAR_CONFIG_KEY, RADAR_ERROR,
+  vm.runInNewContext(source, { createPairing, PAIR_METHOD, MessageBuilder: Builder, createRadarPhoneClient, RADAR_METHOD, RADAR_CONFIG_KEY, RADAR_ERROR,
     settings: { settingsStorage: { getItem: () => config } },
     fetch: async (value) => { fetched = value; return response("watch-1"); },
     AppSideService(value) { side = value; }, setTimeout, clearTimeout,

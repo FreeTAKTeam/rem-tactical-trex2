@@ -20,6 +20,10 @@ AppSettingsPage({
           props.settingsStorage.setItem(RADAR_CONFIG_KEY, JSON.stringify({ enabled: draft.enabled, port, token: draft.enabled ? draft.token : "" }));
           props.settingsStorage.setItem("radarSettingsMessage", draft.enabled ? "Saved. Open the radar on your watch." : "Radar disconnected and pairing code removed.");
         } }),
+        Button({ label: "Forget on this phone", onClick: () => {
+          props.settingsStorage.setItem(RADAR_CONFIG_KEY, JSON.stringify({ enabled: false, port: 29863, token: "" }));
+          props.settingsStorage.setItem("radarSettingsMessage", "Removed from Zepp. Revoke in REM using Forget pairing.");
+        } }),
         Text({ paragraph: true }, props.settingsStorage.getItem("radarSettingsMessage") || "Radar is off until paired."),
       ]),
     ]);

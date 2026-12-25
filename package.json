@@ -9,8 +9,11 @@
   },
   "scripts": {
     "assets": "node scripts/generate-assets.mjs",
+    "assets:light": "node scripts/generate-light-assets.mjs && node scripts/render-tactical-preview.mjs --theme light",
     "watchface:build": "node scripts/build-watchface.mjs build -t \"Amazfit T-Rex 2\"",
     "watchface:preview": "node scripts/build-watchface.mjs preview -t \"Amazfit T-Rex 2\"",
+    "watchface:build:light": "node scripts/build-watchface.mjs build -t \"Amazfit T-Rex 2\" --theme light",
+    "watchface:preview:light": "node scripts/build-watchface.mjs preview -t \"Amazfit T-Rex 2\" --theme light",
     "watchface:bridge": "node scripts/build-watchface.mjs bridge",
     "radar:assets": "node scripts/generate-radar-assets.mjs",
     "radar:preview": "node scripts/serve-radar-preview.mjs",

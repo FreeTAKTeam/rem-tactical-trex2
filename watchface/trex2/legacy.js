@@ -5,45 +5,12 @@ import { readRemStatusCache, writeRemStatusCache } from "../../common/remCache";
 import { parseMecpEventTitle } from "../../common/remEventDisplay";
 import { isRemStatusStale, makeErrorStatus } from "../../common/remModel";
 import { normalizeHeading } from "../../common/tacticalDisplay";
+import { WATCH_THEME } from "../../common/watchTheme";
 
-const COLOR = {
-  background: 0x030603,
-  green: 0x76d35d,
-  greenBright: 0x8be85f,
-  white: 0xe5e5e5,
-  textDim: 0x8fa08c,
-  cyan: 0x6ff5e7,
-  blue: 0x72b8ff,
-  yellow: 0xffe45c,
-  orange: 0xff9f2e,
-  red: 0xff4a32,
-};
-
-const TIME_DIGITS = [
-  "images/time/teko/0.png",
-  "images/time/teko/1.png",
-  "images/time/teko/2.png",
-  "images/time/teko/3.png",
-  "images/time/teko/4.png",
-  "images/time/teko/5.png",
-  "images/time/teko/6.png",
-  "images/time/teko/7.png",
-  "images/time/teko/8.png",
-  "images/time/teko/9.png",
-];
-
-const METRIC_DIGITS = [
-  "images/metrics/operator/0.png",
-  "images/metrics/operator/1.png",
-  "images/metrics/operator/2.png",
-  "images/metrics/operator/3.png",
-  "images/metrics/operator/4.png",
-  "images/metrics/operator/5.png",
-  "images/metrics/operator/6.png",
-  "images/metrics/operator/7.png",
-  "images/metrics/operator/8.png",
-  "images/metrics/operator/9.png",
-];
+const COLOR = WATCH_THEME.color;
+const ASSET = WATCH_THEME.assets;
+const TIME_DIGITS = ASSET.timeDigits;
+const METRIC_DIGITS = ASSET.metricDigits;
 
 const REM_POLL_INTERVAL_MS = Math.max(
   10,
@@ -675,7 +642,7 @@ function buildClock(level) {
     y: aod ? 195 : 153,
     w: aod ? 14 : 24,
     h: aod ? 64 : 108,
-    src: aod ? "images/tactical/aod-colon.png" : "images/time/teko/colon.png",
+    src: aod ? "images/tactical/aod-colon.png" : ASSET.timeColon,
     show_level: level,
   });
 }
@@ -697,7 +664,7 @@ function tacticalText(x, y, w, text, color = COLOR.white, size = 14, align = hmU
 function tacticalValue(x, y, w, typeName) {
   const type = hmUI.data_type[typeName];
   if (type === undefined) return tacticalText(x, y, w, "--");
-  const base = "images/tactical/large/";
+  const base = ASSET.metricGlyphs;
   try {
     const widget = hmUI.createWidget(hmUI.widget.TEXT_IMG, {
       x, y, w, h: 34,
@@ -737,7 +704,7 @@ function buildNormal() {
     y: 0,
     w: 454,
     h: 454,
-    src: "images/tactical-bg-v3.png",
+    src: ASSET.background,
     show_level: hmUI.show_level.ONLY_NORMAL,
   });
 
@@ -771,9 +738,9 @@ function buildNormal() {
     h_space: 0,
     align_h: hmUI.align.CENTER_H,
     type: hmUI.data_type.BATTERY,
-    unit_en: "images/tactical/battery-percent.png",
-    unit_sc: "images/tactical/battery-percent.png",
-    unit_tc: "images/tactical/battery-percent.png",
+    unit_en: ASSET.batteryPercent,
+    unit_sc: ASSET.batteryPercent,
+    unit_tc: ASSET.batteryPercent,
     show_level: hmUI.show_level.ONLY_NORMAL,
   });
 
@@ -793,7 +760,7 @@ function buildNormal() {
     y: 330,
     w: 80,
     h: 80,
-    src: "images/compass-dial.png",
+    src: ASSET.compassDial,
     show_level: hmUI.show_level.ONLY_NORMAL,
   });
   compassArrow = hmUI.createWidget(hmUI.widget.IMG, {
@@ -805,7 +772,7 @@ function buildNormal() {
     pos_y: 330,
     center_x: 227,
     center_y: 370,
-    src: "images/compass-arrow.png",
+    src: ASSET.compassArrow,
     angle: 0,
     show_level: hmUI.show_level.ONLY_NORMAL,
   });
@@ -813,6 +780,12 @@ function buildNormal() {
 
   operatorNameText = textWidget(302, 291, 112, 20, "--", COLOR.green, 14);
   operatorStatusText = textWidget(298, 314, 122, 29, "ACTIVE", COLOR.white, 23);
+  if (WATCH_THEME.teamRuleColor !== null) {
+    connectedWidgets.push(hmUI.createWidget(hmUI.widget.FILL_RECT, {
+      x: 318, y: 347, w: 82, h: 2, color: WATCH_THEME.teamRuleColor,
+      show_level: hmUI.show_level.ONLY_NORMAL,
+    }));
+  }
   connectedWidgets.push(textWidget(305, 347, 108, 18, "TEAM", COLOR.green, 12));
   teamText = textWidget(299, 364, 120, 27, "Yellow", COLOR.white, 21);
 
